@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - Smart Study Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Smart Study Planner</h2>
+
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/subjects">Subjects</a>
+                <a href="/study-plan">Study Plan</a>
+            <a href="/tasks" class="active">Tasks</a>
+                <a href="/goals">Goals</a>
+                <a href="/progress">Progress</a>
+                <a href="/settings">Settings</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="dashboard-header">
+                <h1>My Tasks</h1>
+                <p>Organize your assignments and track your work.</p>
+            </header>
+
+            <!-- Add Task Form -->
+            <section class="dashboard-card">
+                <h2>Add New Task</h2>
+
+                <form id="task-form">
+
+                    <label for="task-name">Task Name</label>
+                    <input type="text"
+                           id="task-name"
+                           name="task_name"
+                           placeholder="Enter task name"
+                           required>
+
+                    <label for="task-subject">Subject</label>
+                    <select id="task-subject"
+        name="task_subject"
+        required>
+    <option value="">Select Subject</option>
+    <option>Mathematics</option>
+    <option>Computer Science</option>
+    <option>English</option>
+</select>
+
+
+                    <label for="task-deadline">Deadline</label>
+                    <input type="date"
+                           id="task-deadline"
+                           name="task_deadline"
+                           required>
+
+                    <label for="task-priority">Priority</label>
+                    <select id="task-priority"
+                            name="task_priority"
+                            required>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+
+                    <button type="submit">Add Task</button>
+
+                </form>
+            </section>
+
+            <!-- Task List -->
+            <section class="dashboard-card">
+                <h2>My Task List</h2>
+
+                <div id="task-list">
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+    const taskForm = document.getElementById("task-form");
+    const taskList = document.getElementById("task-list");
+
+    // Load saved tasks
+    let tasks = JSON.parse(localStorage.getItem("studyTasks")) || [];
+
+    // Display tasks
+    function displayTasks() {
+        taskList.innerHTML = "";
+
+        if (tasks.length === 0) {
+            taskList.innerHTML = "<p>No tasks added yet.</p>";
+            return;
+        }
+
+        tasks.forEach((task, index) => {
+            const taskItem = document.createElement("div");
+            taskItem.className = "subject-item";
+
+            const label = document.createElement("label");
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.checked = task.completed;
+
+            checkbox.addEventListener("change", function () {
+                tasks[index].completed = checkbox.checked;
+                saveTasks();
+                displayTasks();
+            });
+
+            label.appendChild(checkbox);
+            label.appendChild(
+                document.createTextNode(" " + task.name)
+            );
+
+            const subjectInfo = document.createElement("p");
+            subjectInfo.textContent =
+                "Subject: " + task.subject +
+                " | Priority: " + task.priority;
+
+            const deadlineInfo = document.createElement("p");
+            deadlineInfo.textContent =
+                "Deadline: " + task.deadline;
+
+            const statusInfo = document.createElement("p");
+            statusInfo.textContent = task.completed
+                ? "Status: Completed"
+                : "Status: Pending";
+
+            taskItem.appendChild(label);
+            taskItem.appendChild(subjectInfo);
+            taskItem.appendChild(deadlineInfo);
+            taskItem.appendChild(statusInfo);
+
+            taskList.appendChild(taskItem);
+        });
+    }
+
+    // Save tasks
+    function saveTasks() {
+        localStorage.setItem("studyTasks", JSON.stringify(tasks));
+    }
+
+    // Add new task
+    taskForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const taskName =
+            document.getElementById("task-name").value.trim();
+
+        const taskSubject =
+            document.getElementById("task-subject").value;
+
+        const taskDeadline =
+            document.getElementById("task-deadline").value;
+
+        const taskPriority =
+            document.getElementById("task-priority").value;
+
+        if (!taskName || !taskSubject || !taskDeadline) {
+            alert("Please fill in all task details.");
+            return;
+        }
+
+        tasks.push({
+            name: taskName,
+            subject: taskSubject,
+            deadline: taskDeadline,
+            priority: taskPriority,
+            completed: false
+        });
+
+        saveTasks();
+        displayTasks();
+
+        taskForm.reset();
+
+        alert("Task added successfully!");
+    });
+
+    // Display saved tasks when page opens
+    displayTasks();
+</script>
+</body>
+</html>

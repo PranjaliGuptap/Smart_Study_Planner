@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goals - Smart Study Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Smart Study Planner</h2>
+
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/subjects">Subjects</a>
+                <a href="/study-plan">Study Plan</a>
+                <a href="/tasks">Tasks</a>
+                <a href="/goals" class="active">Goals</a>
+                <a href="/progress">Progress</a>
+                <a href="/settings">Settings</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="dashboard-header">
+                <h1>My Goals 🎯</h1>
+                <p>Set your study goals and track your progress.</p>
+            </header>
+
+            <!-- Add Goal -->
+            <section class="dashboard-card">
+                <h2>Set New Goal</h2>
+
+                <form method="POST" action="/goals">
+                    <label for="goal-name">Goal Name</label>
+                    <input
+                        type="text"
+                        id="goal-name"
+                        placeholder="Enter your study goal"
+                    >
+
+                    <label for="goal-target">Target Hours</label>
+                    <input
+                        type="number"
+                        id="goal-target"
+                        min="1"
+                        placeholder="Enter target hours"
+                    >
+
+                    <label for="goal-deadline">Deadline</label>
+                    <input
+                        type="date"
+                        id="goal-deadline"
+                    >
+
+                    <button type="submit">Add Goal</button>
+                </form>
+            </section>
+
+            <!-- Goal List -->
+            <section class="dashboard-card">
+                <h2>My Goals</h2>
+
+                <div class="subject-item">
+                    <h3>Complete 20 Hours of Study</h3>
+                    <p>Target: 20 Hours</p>
+                    <p>Completed: 12 Hours</p>
+                    <p>Progress: 60%</p>
+                </div>
+
+                <div class="subject-item">
+                    <h3>Complete Computer Science Syllabus</h3>
+                    <p>Target: 15 Hours</p>
+                    <p>Completed: 5 Hours</p>
+                    <p>Progress: 33%</p>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Smart Study Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="register-container">
+        <h1>Smart Study Planner</h1>
+        <h2>Create Your Account</h2>
+        <p>Register to start your learning journey.</p>
+
+        <form method="POST" action="/register">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="username" placeholder="Enter your full name" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+         <label for="password">Password</label>
+
+<div class="password-container">
+    <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Create a password"
+        required
+        minlength="8"
+        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+        title="Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character."
+    >
+
+    <button type="button" class="toggle-password"
+            onclick="togglePassword('password', this)"
+            aria-label="Show or hide password">
+        <span class="eye-icon hidden">
+            <span class="eye-pupil"></span>
+        </span>
+    </button>
+</div>
+
+<div class="password-hint">
+    <p><strong>Password must contain:</strong></p>
+    <ul>
+        <li>At least 8 characters</li>
+        <li>At least one uppercase letter (A-Z)</li>
+        <li>At least one lowercase letter (a-z)</li>
+        <li>At least one number (0-9)</li>
+        <li>At least one special character (@, #, $, etc.)</li>
+    </ul>
+</div>
+
+<label for="confirm-password">Confirm Password</label>
+<div class="password-container">
+<input type="password"
+    id="confirm-password"
+    name="confirm_password"
+    placeholder="Confirm your password" required> 
+    <button type="button" class="toggle-password" onclick="togglePassword('confirm-password', this)">
+        <span class="eye-icon hidden"></span>
+    </button>  
+</div>
+            <button type="submit">Register</button>
+        </form>
+
+        <p>Already have an account? <a href="/login">Login</a></p>
+    </div>
+<script>
+function togglePassword(fieldId, button) {
+    const passwordField = document.getElementById(fieldId);
+    const eye = button.querySelector(".eye-icon");
+
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        eye.classList.remove("hidden");
+    } else {
+        passwordField.type = "password";
+        eye.classList.add("hidden");
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Planner Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h2>📚 Smart Study Planner</h2>
+
+            <nav>
+                <a href="/dashboard" class="active">🏠 Dashboard</a>
+                <a href="/subjects">📖 Subjects</a>
+                <a href="{{ url_for('study_plan') }}">📅 Study Plan</a>
+                <a href="/tasks">✅ Tasks</a>
+                <a href="/goals">🎯 Goals</a>
+                <a href="/progress">📊 Progress</a>
+                <a href="/settings">⚙️ Settings</a>
+                <a href="{{ url_for('logout') }}">🚪 Logout</a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-main">
+
+            <div class="dashboard-container">
+
+                <!-- Dashboard Header -->
+                <header class="dashboard-header">
+                    <h1>Welcome back, Learner!</h1>
+                    <p> Stay focused, manage your time, and make every study session count.
+                     
+                    </p>
+                </header>
+
+                <!-- Statistics Cards -->
+                <section class="stats-container">
+
+                    <div class="stat-card">
+                        <h3>Total Study Time</h3>
+                        <p>{{ total_study_time| default(0) }} Hours</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Tasks Completed</h3>
+                        <p><span id="completed-task-count">0</span>Tasks</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Overall Progress</h3>
+                        <p><span id="overall-progress">0</span>%</p>
+                    </div>
+
+                </section>
+
+                <!-- Dashboard Sections -->
+                <section class="dashboard-grid">
+
+                   <!-- Today's and Upcoming Study Plan -->
+<div class="dashboard-card">
+    <h2>📅 Upcoming Study Plan</h2>
+
+    {% if today_sessions %}
+        {% for study in today_sessions %}
+            <div class="exam-item">
+                <div>
+                    <h3>📘 {{ study.subject_name }}</h3>
+                    <p>
+                        📅 {{ study.study_date }}
+                    </p>
+                    <p>
+                        ⏰ {{ study.start_time }} - {{ study.end_time }}
+                    </p>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No upcoming study sessions planned.</p>
+    {% endif %}
+</div>
+            <!-- Upcoming Exams -->
+<div class="dashboard-card">
+    <h2>📅 Upcoming Exams</h2>
+
+    <input type="text" id="exam-name"
+           placeholder="Enter subject name">
+
+    <input type="date" id="exam-date">
+
+    <button type="button" onclick="addExam()">
+        Add Exam
+    </button>
+
+    <div id="exam-list">
+        <p>No exams added yet.</p>
+    </div>
+</div>        
+<!-- Tasks Overview -->
+<div class="dashboard-card">
+    <h2>Tasks Overview</h2>
+<div id=""dashboard-task-list">
+
+</div>
+    <label>
+        <input type="checkbox" class="task-checkbox">
+        Complete Mathematics Assignment
+    </label>
+    <hr>
+
+    <label>
+        <input type="checkbox" class="task-checkbox">
+        Revise Computer Science Unit 1
+    </label>
+    <hr>
+
+    <label>
+        <input type="checkbox" class="task-checkbox">
+        Practice Python Programs
+    </label>
+    <hr>
+
+    <label>
+        <input type="checkbox" class="task-checkbox">
+        Prepare English Notes
+    </label>
+</div>
+        <!-- Today's Goal -->
+<div class="dashboard-card">
+    <h2>Today's Goal </h2>
+
+    <p>Daily Study Target: 4 Hours</p>
+    <hr>
+
+    <label for="completed-hours">Completed Study Hours:</label>
+    <input
+        type="number"
+        id="completed-hours"
+        min="0"
+        max="4"
+        step="0.5"
+        value="0"
+    >
+
+    <p>Remaining: <span id="remaining-hours">4</span> Hours</p>
+    </div>
+    </section>
+    <!-- Progress Bar -->
+    <div style="width: 100%; height: 18px; background-color: #cbd5e1; border: 1px solid #94a3b8; border-radius: 10px; overflow: hidden; margin: 20px 0; box-sizing: border-box;">
+        <div id="progress-fill" style="width: 0%; height: 100%; background-color: #2563eb;"></div>
+    </div>
+
+    <p><span id="progress-percent">0</span>% Completed</p>
+    <button type="button" id="reset-progress">Reset Progress</button>
+</div>            
+        </div>
+
+        </main>
+
+    </div>
+<script>
+    // Get the input and progress elements
+    const hoursInput = document.getElementById("completed-hours");
+    const remainingText = document.getElementById("remaining-hours");
+    const progressFill = document.getElementById("progress-fill");
+    const progressPercent = document.getElementById("progress-percent");
+
+    // Load saved study hours
+    const savedHours = localStorage.getItem("completedHours");
+
+    if (savedHours !== null) {
+        hoursInput.value = savedHours;
+    }
+
+    // Update progress and save study hours
+    function updateProgress() {
+        let hours = parseFloat(hoursInput.value) || 0;
+
+        hours = Math.max(0, Math.min(4, hours));
+
+        const percentage = (hours / 4) * 100;
+        const remaining = 4 - hours;
+
+        progressFill.style.width = percentage + "%";
+        progressPercent.textContent = percentage;
+        remainingText.textContent = remaining;
+
+        // Save study hours in browser storage
+        localStorage.setItem("completedHours", hours);
+    }
+
+    // Update progress when the user enters hours
+    hoursInput.addEventListener("input", updateProgress);
+// Reset study progress
+    const resetButton = document.getElementById("reset-progress");
+
+    resetButton.addEventListener("click", function () {
+        hoursInput.value = 0;
+        localStorage.setItem("completedHours", 0);
+        updateProgress();
+    });
+    // Show saved progress when the page opens
+    updateProgress();
+
+function addExam() {
+    const name = document.getElementById("exam-name").value.trim();
+    const date = document.getElementById("exam-date").value;
+
+    if (name === "" || date === "") {
+        alert("Please enter exam name and date.");
+        return;
+    }
+
+    let exams = JSON.parse(localStorage.getItem("exams")) || [];
+
+    exams.push({
+        name: name,
+        date: date
+    });
+
+    localStorage.setItem("exams", JSON.stringify(exams));
+
+    document.getElementById("exam-name").value = "";
+    document.getElementById("exam-date").value = "";
+
+    displayExams();
+}
+
+function displayExams() {
+    const examList = document.getElementById("exam-list");
+    let exams = JSON.parse(localStorage.getItem("exams")) || [];
+
+    exams.sort((a, b) => a.date.localeCompare(b.date));
+
+    examList.innerHTML = "";
+
+    if (exams.length === 0) {
+        examList.innerHTML = "<p>No exams added yet.</p>";
+        return;
+    }
+
+    exams.forEach((exam, index) => {
+        examList.innerHTML += `
+            <div class="exam-item">
+                <div>
+                    <h3>${exam.name}</h3>
+                    <p>${exam.date}</p>
+                </div>
+                <button type="button" onclick="deleteExam(${index})">
+                    Delete
+                </button>
+            </div>
+        `;
+    });
+}
+
+function deleteExam(index) {
+    let exams = JSON.parse(localStorage.getItem("exams")) || [];
+
+    exams.splice(index, 1);
+
+    localStorage.setItem("exams", JSON.stringify(exams));
+
+    displayExams();
+}
+
+displayExams();
+// Tasks Completed Functionality
+
+const taskCheckboxes = document.querySelectorAll(".task-checkbox");
+const completedTaskCount = document.getElementById("completed-task-count");
+
+// Restore saved checkbox states
+taskCheckboxes.forEach((checkbox, index) => {
+    const savedState = localStorage.getItem("task_" + index);
+
+    checkbox.checked = savedState === "true";
+
+    checkbox.addEventListener("change", function () {
+        localStorage.setItem("task_" + index, checkbox.checked);
+        updateTaskCount();
+    });
+});
+
+// Update completed task count
+function updateTaskCount() {
+
+    const tasks =
+        JSON.parse(localStorage.getItem("studyTasks")) || [];
+
+    const completed = tasks.filter(
+        task => task.completed === true
+    ).length;
+
+    const total = tasks.length;
+
+    // Update completed task count
+    document.getElementById("completed-task-count").textContent =
+        completed;
+
+    // Calculate overall progress
+    const percentage = total > 0
+        ? Math.round((completed / total) * 100)
+        : 0;
+
+    document.getElementById("overall-progress").textContent =
+        percentage;
+}
+// Show count when dashboard opens
+updateTaskCount();
+// Display tasks from the Tasks page
+function displayDashboardTasks() {
+    const dashboardTaskList =
+        document.getElementById("dashboard-task-list");
+
+    const tasks =
+        JSON.parse(localStorage.getItem("studyTasks")) || [];
+
+    dashboardTaskList.innerHTML = "";
+
+    if (tasks.length === 0) {
+        dashboardTaskList.innerHTML =
+            "<p>No tasks added yet. Visit the Tasks page to add tasks.</p>";
+        return;
+    }
+
+    tasks.forEach((task, index) => {
+        const taskItem = document.createElement("div");
+        taskItem.className = "exam-item";
+
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.addEventListener("change", function () {
+            tasks[index].completed = checkbox.checked;
+
+            localStorage.setItem(
+                "studyTasks",
+                JSON.stringify(tasks)
+            );
+
+            displayDashboardTasks();
+            updateTaskCount();
+        });
+
+        label.appendChild(checkbox);
+        label.appendChild(
+            document.createTextNode(" " + task.name)
+        );
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Subject: " + task.subject +
+            " | Priority: " + task.priority;
+
+        const deadline = document.createElement("p");
+        deadline.textContent = "Deadline: " + task.deadline;
+
+        taskItem.appendChild(label);
+        taskItem.appendChild(details);
+        taskItem.appendChild(deadline);
+
+        dashboardTaskList.appendChild(taskItem);
+    });
+}
+
+displayDashboardTasks();
+</script>
+</body>
+</html>

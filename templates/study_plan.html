@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Plan - Smart Study Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Smart Study Planner</h2>
+
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/subjects">Subjects</a>
+                <a href="/study-plan" class="active">Study Plan</a>
+                <a href="/tasks">Tasks</a>
+                <a href="/goals">Goals</a>
+                <a href="/progress">Progress</a>
+                <a href="/settings">Settings</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="dashboard-header">
+                <h1>My Study Plan 📅</h1>
+                <p>Plan your study sessions and manage your time.</p>
+            </header>
+
+            <!-- Add Study Session -->
+            <section class="dashboard-card">
+                <h2>Add Study Session</h2>
+
+                <form method="POST"action="{{ url_for('study_plan') }}">
+                    <input type="hidden" name="action" value="add">
+                    <label for="subject">Subject</label>
+                    <select id="subject" name="subject_id" required>
+    <option value="">Select Subject</option>
+
+    {% for subject in subjects %}
+        <option value="{{ subject.id }}">
+            {{ subject.subject_name }}
+        </option>
+    {% endfor %}
+
+</select>
+
+                    <label for="study-date">Study Date</label>
+                    <input type="date" id="study-date" name="study_date">
+
+                    <label for="start-time">Start Time</label>
+                    <input type="time" id="start-time" name="start_time">
+
+                    <label for="end-time">End Time</label>
+                    <input type="time" id="end-time" name="end_time">
+
+                    <button type="submit">Add Study Session</button>
+                </form>
+            <!-- Study Schedule -->
+<section class="dashboard-card">
+    <h2>My Study Schedule</h2>
+
+    {% if study_sessions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for session in study_sessions %}
+                <tr>
+                    <td>{{ session.subject_name }}</td>
+                    <td>{{ session.study_date }}</td>
+                    <td>{{ session.start_time }}</td>
+                    <td>{{ session.end_time }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No study sessions added yet.</p>
+    {% endif %}
+
+</section>
+
+        </main>
+    </div>
+
+</body>
+</html>

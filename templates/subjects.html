@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subjects - Smart Study Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Smart Study Planner</h2>
+
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/subjects" class="active">Subjects</a>
+                <a href="/study-plan">Study Plan</a>
+                <a href="/tasks">Tasks</a>
+                <a href="/goals">Goals</a>
+                <a href="/progress">Progress</a>
+                <a href="/settings">Settings</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="dashboard-header">
+                <h1>My Subjects 📚</h1>
+                <p>Organize your subjects and manage your learning.</p>
+            </header>
+
+            <!-- Add Subject Form -->
+            <section class="dashboard-card">
+                <h2>Add New Subject</h2>
+
+                <form method="POST" action="{{ url_for('subjects') }}">
+                    <input type="hidden" name="action" value="add">
+                    <label for="subject-name">Subject Name</label>
+                    <input type="text" id="subject-name" name="subject_name"
+                           placeholder="Enter subject name">
+
+                    <label for="subject-hours">Weekly Study Hours</label>
+                    <input type="number" id="subject-hours"
+                           min="1" name="weekly_hours" placeholder="Enter study hours">
+
+                    <button type="submit">Add Subject</button>
+                </form>
+            </section>
+
+            <!-- Subject List -->
+<section class="dashboard-card">
+    <h2>My Subject List</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+{% for subject in subjects %}
+    <div class="subject-item">
+        <h3>{{ subject.subject_name }}</h3>
+        <p>Weekly Study Hours: {{ subject.weekly_hours }} Hours</p>
+        <form method="POST" action="{{ url_for('subjects') }}">
+
+    <input type="hidden" name="action" value="delete">
+
+    <input type="hidden" name="subject_id"
+           value="{{ subject.id }}">
+
+    <button type="submit" onclick="return confirm('Are you sure you want to delete this subject?')">
+        Delete Subject </button>
+
+</form>
+    </div>
+    {% else %}
+    <p>No subjects added yet.</p>
+    {% endfor %}
+
+</section>
+        </main>
+    </div>
+
+</body>
+</html>
