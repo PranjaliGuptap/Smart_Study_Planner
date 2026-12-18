@@ -68,6 +68,4 @@ Project Purpose
 
 The main purpose of Smart Study Planner is to help students manage their study activities efficiently, maintain a proper study routine, and track their learning progress.
 
-Developer
-
-Developed as a B.Voc Software Development academic project.
+Developer- Pranjali Gupta 
