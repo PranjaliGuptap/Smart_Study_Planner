@@ -10,7 +10,6 @@ from flask import (
     flash,
     session
 )
-
 import mysql.connector
 from mysql.connector import Error
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -26,14 +25,40 @@ app.secret_key = os.getenv("SECRET_KEY")
 
 # -------------------- DATABASE CONNECTION --------------------
 
+
 def get_db_connection():
+    required = [
+        "TIDB_HOST",
+        "TIDB_USER",
+        "TIDB_PASSWORD",
+        "TIDB_DB_NAME",
+        "CA_PATH"
+    ]
+
+    missing = [
+        key for key in required
+        if not os.getenv(key)
+    ]
+
+    if missing:
+        raise RuntimeError(
+            "Missing database environment variables: "
+            + ", ".join(missing)
+        )
+
     return mysql.connector.connect(
-        host=os.getenv("DB_HOST","localhost"),
-        user=os.getenv("DB_USER","root"),
-        password=os.getenv("DB_PASSWORD",""),
-        database=os.getenv("smart_study_planner"),
-        use_pure=True
+        host=os.getenv("TIDB_HOST"),
+        user=os.getenv("TIDB_USER"),
+        password=os.getenv("TIDB_PASSWORD"),
+        database=os.getenv("TIDB_DB_NAME"),
+        port=int(os.getenv("TIDB_PORT", "4000")),
+        use_pure=True,
+        ssl_ca=os.getenv("CA_PATH"),
+        ssl_verify_cert=True,
+        ssl_verify_identity=True
     )
+
+
 
 
 # -------------------- HOME PAGE --------------------
@@ -486,11 +511,17 @@ def goals():
         return redirect(url_for("goals"))
 
     return render_template("goals.html")
-
-
+# Database connection test
+try:
+    conn = get_db_connection()
+    print("TiDB Cloud connected successfully!")
+    conn.close()
+except Exception as e:
+    print("Database connection failed:", e)
 # -------------------- START APPLICATION --------------------
 
 if __name__ == "__main__":
+    print("main condition is working")
     print("Starting Smart Study Planner...")
     app.run(
         host="127.0.0.1",
@@ -498,4 +529,3 @@ if __name__ == "__main__":
         debug=True,
         use_reloader=False
     )
-    
