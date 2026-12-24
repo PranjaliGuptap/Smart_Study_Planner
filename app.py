@@ -386,7 +386,7 @@ def subjects():
     return render_template("subjects.html", subjects=subjects_list)
 
 # -------------------- STUDY PLAN --------------------
-@app.route("/study_plan", methods=["GET", "POST"])
+@app.route("/study-plan", methods=["GET", "POST"])
 def study_plan():
 
     # Check login
