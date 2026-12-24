@@ -68,7 +68,7 @@ def index():
     if session.get("user_id"):
         return redirect(url_for("dashboard"))
 
-    return render_template("index.html"))
+    return render_template("index.html")
 
 
 # -------------------- REGISTER --------------------
